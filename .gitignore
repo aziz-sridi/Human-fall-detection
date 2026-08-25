@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.venv/
+.verify-venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local agent and design context
+.agents/
+.codex/
+PRODUCT.md
+DESIGN.md
+
+.DS_Store
+Thumbs.db
+
+*.log
+captures/

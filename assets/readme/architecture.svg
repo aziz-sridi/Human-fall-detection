@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">ICU fall detection architecture</title>
+  <desc id="desc">Video frames pass through pose estimation and temporal detection, then update a shared state that feeds the live video and caregiver alerts.</desc>
+  <rect width="1200" height="410" rx="30" fill="#f0efff"/>
+  <g font-family="Inter,Segoe UI,sans-serif">
+    <text x="60" y="66" fill="#765096" font-size="18" font-weight="800" letter-spacing="2">ICU DATA FLOW</text>
+    <text x="60" y="103" fill="#262239" font-size="28" font-weight="800">One local process, two real-time outputs.</text>
+
+    <g transform="translate(60 155)">
+      <rect width="210" height="150" rx="22" fill="#fbfaff" stroke="#d6d2ea" stroke-width="2"/>
+      <circle cx="42" cy="42" r="17" fill="#36a7e8"/>
+      <path d="M34 42h16M42 34v16" stroke="#fbfaff" stroke-width="3" stroke-linecap="round"/>
+      <text x="25" y="90" fill="#262239" font-size="21" font-weight="800">Video source</text>
+      <text x="25" y="120" fill="#69647b" font-size="15">Camera, file, or demo</text>
+    </g>
+
+    <path d="M282 230h58" stroke="#a49bb9" stroke-width="3" stroke-linecap="round"/>
+    <path d="m332 220 12 10-12 10" fill="none" stroke="#a49bb9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g transform="translate(350 155)">
+      <rect width="210" height="150" rx="22" fill="#fbfaff" stroke="#d6d2ea" stroke-width="2"/>
+      <circle cx="42" cy="42" r="17" fill="#8b59aa"/>
+      <circle cx="42" cy="35" r="5" fill="#fbfaff"/>
+      <path d="M42 42v17m0-10-10 7m10-7 10 7m-10 3-9 12m9-12 9 12" stroke="#fbfaff" stroke-width="3" stroke-linecap="round"/>
+      <text x="25" y="90" fill="#262239" font-size="21" font-weight="800">Pose estimate</text>
+      <text x="25" y="120" fill="#69647b" font-size="15">33 body landmarks</text>
+    </g>
+
+    <path d="M572 230h58" stroke="#a49bb9" stroke-width="3" stroke-linecap="round"/>
+    <path d="m622 220 12 10-12 10" fill="none" stroke="#a49bb9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g transform="translate(640 155)">
+      <rect width="210" height="150" rx="22" fill="#fbfaff" stroke="#d6d2ea" stroke-width="2"/>
+      <circle cx="42" cy="42" r="17" fill="#8b59aa"/>
+      <path d="M33 42h5l3-8 5 17 4-9h7" fill="none" stroke="#fbfaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="25" y="90" fill="#262239" font-size="21" font-weight="800">Confirm event</text>
+      <text x="25" y="120" fill="#69647b" font-size="15">Temporal heuristics</text>
+    </g>
+
+    <path d="M862 230h58" stroke="#a49bb9" stroke-width="3" stroke-linecap="round"/>
+    <path d="m912 220 12 10-12 10" fill="none" stroke="#a49bb9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g transform="translate(930 135)">
+      <rect width="210" height="92" rx="22" fill="#8351a8"/>
+      <text x="25" y="42" fill="#fbfaff" font-size="20" font-weight="800">Annotated feed</text>
+      <text x="25" y="68" fill="#e8dff0" font-size="14">MJPEG stream</text>
+      <rect y="110" width="210" height="92" rx="22" fill="#36a7e8"/>
+      <text x="25" y="152" fill="#18233a" font-size="20" font-weight="800">Caregiver alert</text>
+      <text x="25" y="178" fill="#243451" font-size="14">Server-sent event</text>
+    </g>
+  </g>
+</svg>

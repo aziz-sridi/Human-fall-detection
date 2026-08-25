@@ -19,8 +19,10 @@
         }
 
         #intro-image {
+            width: 800px;
             max-width: 100%;
-            height: auto;
+            aspect-ratio: 2 / 1;
+            object-fit: cover;
             border-radius: 10px;
         }
 
@@ -77,7 +79,7 @@
 <body>
     <h1>Caregiver Dashboard</h1>
 
-    <img id="intro-image" src="https://via.placeholder.com/800x400" alt="Introductory Image">
+    <img id="intro-image" src="{{ url_for('video_feed') }}" alt="Introductory Image">
 
     <div id="fallen-messages">
         <h2>Fallen Messages</h2>
@@ -92,47 +94,7 @@
         <a href="#" class="button" onclick="openCamera()">Open Camera</a>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
-    <script>
-        // Connect to the SocketIO server
-        const socket = io.connect('http://' + document.domain + ':' + location.port);
-
-        // Update fallen messages on the dashboard
-        socket.on('update_fallen_messages', function (data) {
-            const fallenMessagesList = document.getElementById('fallen-messages-list');
-            fallenMessagesList.innerHTML = ''; // Clear the existing list
-
-            data.fallen_messages.forEach(message => {
-                const listItem = document.createElement('li');
-                listItem.textContent = `Fall Detected: ${message.fall_detected}, Heart Distress: ${message.heart_distress}`;
-                fallenMessagesList.appendChild(listItem);
-            });
-        });
-
-        // Display real-time alerts on the dashboard
-        socket.on('fall_alert', function (data) {
-            const alertsList = document.getElementById('real-time-alerts-list');
-            const listItem = document.createElement('li');
-            listItem.textContent = `Fall Alert: ${data.message}`;
-            alertsList.appendChild(listItem);
-        });
-
-        socket.on('heart_distress_alert', function (data) {
-            const alertsList = document.getElementById('real-time-alerts-list');
-            const listItem = document.createElement('li');
-            listItem.textContent = `Heart Distress Alert: ${data.message}`;
-            alertsList.appendChild(listItem);
-        });
-
-
-        function recordVoice() {
-            alert('Recording voice...');
-        }
-
-        function openCamera() {
-            alert('Opening camera...');
-        }
-    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 
 </html>
