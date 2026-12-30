@@ -1,233 +1,189 @@
 <div align="center">
   <img src="assets/readme/icu-cover.png" alt="ICU: Every Second Counts" width="760">
 
-  <h1>ICU Fall & Cardiac Distress Detection</h1>
+  <h1>HumanFall: Fall & Cardiac Distress Detection</h1>
 
-  <p><strong>Real-time fall detection and hand-to-chest distress alerts for caregivers.</strong></p>
-
-  <p>
-    <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-8351A8?style=flat-square">
-    <img alt="Flask 3" src="https://img.shields.io/badge/Flask-3.x-36A7E8?style=flat-square">
-    <img alt="MediaPipe Pose" src="https://img.shields.io/badge/MediaPipe-Pose-8351A8?style=flat-square">
-    <img alt="Status: prototype" src="https://img.shields.io/badge/status-prototype-E05252?style=flat-square">
-  </p>
-
-  <p>
-    <a href="#quick-start">Quick start</a> ·
-    <a href="#demo">Demo</a> ·
-    <a href="#how-it-works">How it works</a>
-  </p>
+  <p><strong>Multi-person fall detection and hand-to-chest distress alerts for schools, nursing homes and hospitals.</strong></p>
 </div>
 
 > [!NOTE]
-> ICU is a prototype that helps caregivers notice possible emergencies sooner. Its alerts should be checked by a person.
+> A prototype that helps caregivers notice possible emergencies sooner. Every alert is a prompt for a person to check, not a diagnosis.
+
+<img src="assets/readme/dashboard.png" alt="Dashboard: live feed with a confirmed fall alert, the people table and the alert history" width="100%">
 
 ## What it does
 
-ICU runs as one local Flask application. It accepts a webcam, video file, or network stream and uses MediaPipe Pose to watch for two primary safety events:
+- Tracks every person in view with a persistent ID (YOLO pose + a configurable tracker with ReID).
+- Tells a **fall** apart from **lying down on purpose**. It looks at how the person got down (a skeleton-sequence model trained on fall datasets, with a rule-based fallback) and where they ended up (a bed or couch from an object detector, or a manual zone).
+- Escalates alerts over time. A suspected fall becomes a confirmed alert if the person doesn't get back up, and someone lying motionless on the floor for too long also raises an alert.
+- Keeps a person's history when the tracker gives them a new ID mid-fall or while on the ground.
+- Raises a **possible cardiac distress** alert when someone stands or sits still with a hand held to the chest for 3 s. A camera cannot confirm the cause, so the alert asks the caregiver to check.
+- Shows everything on a live dashboard: annotated feed, per-person state, alert history with snapshots.
 
-1. **Fall detection:** a low, near-horizontal body position that persists across multiple frames.
-2. **Possible heart-attack warning:** a hand held close to the chest for at least three seconds, treated as a visible cardiac-distress gesture.
+## Why skeletons, not raw video or a VLM
 
-The second signal recognizes chest-grabbing behavior. A camera cannot confirm the medical cause, so ICU reports it as possible cardiac distress and asks the caregiver to check the person.
+The fall datasets total a few thousand short clips. A video model trained on that little data learns the rooms instead of the movement. This was measured: an R(2+1)-D video model trained on the same clips reached 0.39 fall recall on validation, against 0.8 for the skeleton models (`scripts/train_video.py`).
 
-- Live annotated MJPEG camera feed
-- Temporal fall confirmation to reduce single-frame alarms
-- Sustained hand-to-chest cardiac-distress detection
-- Real-time dashboard events using native server-sent events
-- In-memory incident timeline with timestamps and confidence estimates
-- Persistent camera feed with a clear unavailable state and automatic retry
-- Original caregiver-dashboard appearance, kept responsive and keyboard accessible
-
-The current project stops at local detection and dashboard alerts. Automatic phone calls, SMS delivery, cloud storage, and caregiver accounts are future integrations.
-
-<img src="assets/readme/dashboard.png" alt="ICU caregiver dashboard showing the camera feed" width="100%">
-
-## Demo
-
-The original project demonstration videos are included in the repository.
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="assets/demo/camera-monitoring.mp4">
-        <img src="assets/readme/camera-demo.webp" alt="Camera monitoring demo" width="100%">
-      </a>
-      <br><strong><a href="assets/demo/camera-monitoring.mp4">▶ Camera monitoring demo</a></strong>
-    </td>
-    <td width="50%" align="center">
-      <a href="assets/demo/fall-alert.mp4">
-        <img src="assets/readme/alert-demo.webp" alt="Fall alert dashboard demo" width="100%">
-      </a>
-      <br><strong><a href="assets/demo/fall-alert.mp4">▶ Detection and alert demo</a></strong>
-    </td>
-  </tr>
-</table>
-
-GitHub may open MP4 files in a separate tab. Download the clips if your browser does not play them inline.
+A skeleton carries no background or clothing, is tied to one tracked person, costs almost nothing per extra person, and keeps no faces. Video models and VLMs are stronger at context (bed vs. floor, blankets), so context comes from the object detector here. A local VLM can be added later to check flagged events only.
 
 ## Quick start
 
-### 1. Create an environment
+```bash
+uv venv --system-site-packages .venv   # reuses an existing CUDA torch install
+uv pip install -r requirements.txt     # if this replaces torch with a CPU build, uninstall torch/torchvision from the venv
+```
+
+The trained action model (`models/action_best.pt`) is in the repository. The YOLO and ReID weights download on first run.
+
+### Dashboard
 
 ```bash
-python -m venv .venv
+python app.py                                   # webcam 0, http://127.0.0.1:5000
+python app.py --source data/samples/fall-01-cam0.mp4 --set "source.crop=[320,0,320,240]"
+python app.py --source rtsp://camera/stream --location "Ward B, room 12"
 ```
 
-Activate it on Windows PowerShell:
+Video files play in real time. Cameras and streams reconnect automatically if they drop. `--host 0.0.0.0` makes the dashboard reachable from other devices on the network. It has no login, so only do that on a trusted network.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Or on macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 2. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-`requirements.txt` pins MediaPipe to the final release that provides the `solutions.pose` API used by this prototype, and pins NumPy 1.x for binary compatibility.
-
-### 3. Run the dashboard
-
-```bash
-python app.py
-```
-
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). ICU connects to camera `0` by default. If the camera is missing or busy, the feed stays visible with a camera-unavailable message and retries automatically.
-
-### 4. Choose another source
-
-Default webcam:
-
-```bash
-python app.py --source 0
-```
-
-Recorded video:
-
-```bash
-python app.py --source assets/demo/camera-monitoring.mp4
-```
-
-RTSP or HTTP stream:
-
-```bash
-python app.py --source "rtsp://camera-host/stream"
-```
-
-Press `Ctrl+C` in the terminal to stop the monitor and release the camera.
-
-## How it works
-
-<img src="assets/readme/architecture.svg" alt="ICU architecture diagram" width="100%">
-
-1. `VideoMonitor` reads frames from the configured source.
-2. MediaPipe Pose estimates 33 body landmarks.
-3. `assess_pose` checks torso orientation and body position for falls, then measures each wrist's distance from the chest for cardiac distress.
-4. `IncidentDetector` confirms falls over 0.8 seconds and hand-to-chest gestures over 3 seconds, then applies a cooldown to duplicate events.
-5. `AppState` stores the current status and recent alerts under a lock.
-6. Flask serves the annotated MJPEG feed and pushes status changes through server-sent events.
-
-The fall heuristic uses normalized landmark coordinates rather than pixel thresholds, so it is less dependent on video resolution than the original implementation.
-
-<details>
-<summary><strong>Project concept flow</strong></summary>
-<br>
-<img src="assets/readme/how-it-works.png" alt="How ICU works concept flow" width="760">
-</details>
-
-## Project structure
-
-```text
-.
-├── app.py                         # CLI entry point
-├── icu/
-│   ├── __init__.py                # Flask app factory and API routes
-│   ├── detection.py               # Pure, testable pose heuristics
-│   ├── monitor.py                 # Capture, MediaPipe, annotation, MJPEG
-│   ├── state.py                   # Thread-safe state and event broker
-│   ├── static/                    # Dashboard CSS and JavaScript
-│   └── templates/dashboard.html   # Caregiver dashboard
-├── tests/                         # Detector and API tests
-├── assets/demo/                   # Project demonstration clips
-├── assets/readme/                 # README artwork and diagrams
-├── notebooks/                     # Preserved early experiments
-└── requirements.txt
-```
-
-## Configuration
-
-The dashboard reads two optional environment variables:
-
-| Variable | Default | Purpose |
+| Method | Path | Purpose |
 |---|---|---|
-| `ICU_LOCATION` | `Demo room` | Human-readable monitored location |
-| `ICU_EMERGENCY_CONTACTS` | `Not configured` | Caregiver-facing contact label |
+| `GET` | `/` | Dashboard |
+| `GET` | `/video_feed` | Annotated MJPEG stream |
+| `GET` | `/api/status` | Monitor status, FPS and the people currently tracked |
+| `GET` / `DELETE` | `/api/events` | Event history (newest first) / clear it |
+| `GET` | `/api/stream` | Server-sent events: `status`, `event`, `cleared` |
+| `GET` | `/snapshots/<file>` | Snapshot of a warning or critical event |
 
-PowerShell example:
-
-```powershell
-$env:ICU_LOCATION = "Living room"
-$env:ICU_EMERGENCY_CONTACTS = "Primary caregiver"
-python app.py
-```
-
-These values are displayed locally. Do not commit real phone numbers, home addresses, or other private data.
-
-## API
-
-| Method | Route | Description |
-|---|---|---|
-| `GET` | `/api/health` | Process and monitor health |
-| `GET` | `/api/status` | Current detection snapshot |
-| `GET` | `/api/alerts` | Recent alerts, newest first |
-| `POST` | `/api/demo/alert` | Trigger a local `fall` or `distress` demo event |
-| `DELETE` | `/api/alerts` | Clear the in-memory history |
-| `GET` | `/api/events` | Server-sent event stream |
-| `GET` | `/video_feed` | Annotated MJPEG feed |
-
-Example:
+### Command line (batch, evaluation)
 
 ```bash
-curl -X POST http://127.0.0.1:5000/api/demo/alert \
-  -H "Content-Type: application/json" \
-  -d '{"kind":"fall"}'
+python run.py --source 0                                    # webcam
+python run.py --source data/samples/fall-01-cam0.mp4 --set "source.crop=[320,0,320,240]"
 ```
 
-## Development
+Both entry points write `runs/<timestamp>/`: `annotated.mp4`, `events.jsonl`, snapshots of every warning or critical event, and the config that was used. Any setting in `configs/default.yaml` can be overridden with `--set key.sub=value`.
+
+## Events
+
+| Kind | Level | Meaning |
+|---|---|---|
+| `fall_suspected` | warning | fast transition to the floor |
+| `fall_confirmed` | critical | still down `alerts.confirm_s` (5 s) after a suspected fall |
+| `recovered` | warning | got back up after a fall (log for staff) |
+| `lying_floor` / `resting` | info | lay down slowly on the floor / on a bed or couch |
+| `motionless` | critical | lying still on the floor for `alerts.floor_still_s` |
+| `distress` / `distress_cleared` | critical / info | hand held to the chest while upright and staying in place (`distress` section) |
+| `track_lost` | warning | lost sight of a person who is down |
+
+The distress rule needs the whole torso visible, and the person must stay roughly in place (`distress.max_travel`). Holding a bag strap or a phone at the chest while walking past does not count. On the URFD clips and the crowd clip below it raised no alerts.
+
+## Trackers and ReID (`configs/default.yaml` → `tracker`)
+
+| backend | trackers | ReID |
+|---|---|---|
+| `boxmot` (default) | botsort, strongsort, deepocsort, boosttrack, hybridsort, bytetrack, ocsort, … | osnet_x0_25 / osnet_x1_0 / osnet_ain / lmbn_n / resnet50 … (`tracker.reid.model`) |
+| `ultralytics` | botsort, bytetrack | `auto` (reuses the detector's own features) or a weights path |
+
+```bash
+python run.py --source video.mp4 --set tracker.name=strongsort tracker.reid.model=osnet_x1_0_msmt17
+python run.py --source video.mp4 --set tracker.backend=ultralytics tracker.name=botsort tracker.reid.model=auto
+```
+
+The libraries' default tracker thresholds are tuned for pedestrians and drop people lying on the floor. The `tracker.params` section lowers them for each tracker.
+
+Crowd benchmark (`python scripts/bench_trackers.py data/crowd/MOT17-09-SDP.webm`, 17.5 s, about 5 people visible). The clip has no ground truth, so fewer unique IDs and longer tracks mean fewer identity switches:
+
+| Config | Unique IDs | Mean track life | FPS |
+|---|---|---|---|
+| **boxmot strongsort + osnet_x1_0** (default) | **18** | **7.9 s** | 18.8 |
+| boxmot deepocsort + lmbn_n | 25 | 4.3 s | 9.8 |
+| boxmot bytetrack (no ReID) | 27 | 4.0 s | 52.8 |
+| boxmot botsort + osnet_x0_25 / x1_0 | 33 | 3.3 s | 11–13 |
+| ultralytics bytetrack | 35 | 3.2 s | 33.5 |
+| ultralytics botsort + auto ReID | 40 | 2.9 s | 34.3 |
+
+## Datasets and training
+
+Labels come from [OmniFall](https://huggingface.co/datasets/simplexsigil2/omnifall), which annotates several fall datasets with one taxonomy (fall / fallen / lie_down / lying / sit_down / ...). URFD is not part of OmniFall. It is kept as a fully unseen test set (other room, other camera, other people) and is never used for training or model selection.
+
+```bash
+python scripts/download_datasets.py GMDCSA24 mcfd le2i              # needs ffmpeg + ffprobe on PATH
+python scripts/extract_keypoints.py --dataset mcfd                 # pose once, cache .npz (GPU)
+python scripts/fetch_upfall.py --trials 1 --cameras 1              # UP-Fall subset from Google Drive
+python scripts/extract_keypoints.py --dir data/urfd --name urfd --crop 320 0 320 240
+python scripts/train_action.py --datasets GMDCSA24 up_fall mcfd le2i --epochs 20
+```
+
+`train_action.py` trains four architectures (LSTM, TCN, Transformer, ST-GCN) on the same 2 s windows: 15 FPS, normalized keypoints + velocities + box shape. It selects the best one on the validation split and writes `models/<run>/action_best.pt`. Copy that file to `models/action_best.pt` to use it live. Augmentation: horizontal flip, scale, speed change, keypoint and frame dropout.
+
+Classes: upright, sit, other (bend, pick up, kneel, crawl), lie_down, lying, fall, fallen, stand_up. The live monitor uses P(fall) + P(fallen) to decide whether a transition to the floor was a fall.
+
+Training data of the current model: GMDCSA24, MCFD (multi-camera, 192 videos), Le2i (190 videos) and 57 UP-Fall recordings. Google Drive's download quota stopped the rest of UP-Fall. `fetch_upfall.py` resumes where it stopped.
+
+## Evaluation
+
+```bash
+python scripts/eval_clips.py data/urfd --out runs/eval_urfd --set "source.crop=[320,0,320,240]"
+```
+
+URFD: 30 fall clips and 40 daily-activity clips. A clip counts as detected if a `fall_suspected` or `fall_confirmed` event fires.
+
+| Version | Recall | Precision | Specificity | Notes |
+|---|---|---|---|---|
+| Rule-based v1 | 0.533 | 0.593 | 0.725 | |
+| Rule-based v2 | 0.567 | 0.586 | 0.700 | tracker thresholds for people lying down |
+| ST-GCN (GMDCSA24), BoT-SORT | 0.800 | 0.750 | 0.800 | learned model replaces the rules |
+| ST-GCN (GMDCSA24), StrongSORT | 0.633 | 0.679 | 0.775 | new ID mid-fall loses the pre-fall history |
+| ST-GCN (GMDCSA24), StrongSORT + mid-fall hand-over | 0.867 | 0.743 | 0.775 | |
+| ST-GCN (GMDCSA24), BoT-SORT + mid-fall hand-over | 0.867 | 0.765 | 0.800 | |
+| ST-GCN (GMDCSA24 + 31 UP-Fall), StrongSORT + hand-over | 0.900 | 0.771 | 0.800 | previous model (`models/run_r2`) |
+| ST-GCN, + "other" activities as negatives | 0.900 | 0.750 | 0.775 | one clip difference: within noise |
+| **LSTM (GMDCSA24 + UP-Fall + MCFD + Le2i), StrongSORT + hand-over** | **0.867** | **0.867** | **0.900** | current `models/action_best.pt` (`models/run_r4`) |
+
+Adding MCFD and Le2i halved the false alarms (8 → 4), and false alarms that reach a confirmed (critical) alert went from 3 to 1 (adl-35, which resolves when the person gets up). The remaining false alarms are URFD adl-32 to 35: people lying down on the floor on purpose (crawling, looking under furniture). The training data still has little intentional lying on the floor. The trade-off is one more missed fall: fall-14, which the new model reads as a slow lie-down on the floor. That path still raises a critical `motionless` alert if the person stays still. fall-03, 21 and 27 are missed by both models.
+
+Frame-level URFD results of the four architectures in round 4 (fall recall / fall-vs-lying / false-fall rate on upright frames): LSTM 0.85 / 0.75 / 0.12, TCN 0.77 / 0.73 / 0.05, Transformer 0.59 / 0.68 / 0.04, ST-GCN 0.76 / 0.78 / 0.07.
+
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 pytest
-ruff check .
 ```
 
-The detector tests use lightweight landmark fixtures and do not need a camera. The original notebook is preserved in `notebooks/` as historical experimentation, but the maintained application code lives in `icu/`.
+The tests use synthetic skeletons and need no camera, GPU or model weights. They cover fast fall → confirmed alert, fall then getting up, slow lie-down on the floor, lying in a bed zone, a new track ID mid-fall, hand-on-chest distress (held, brief, walking, disabled), and the dashboard API.
 
-## Detection limits
+## Limits
 
-- The heuristics assume one reasonably visible person.
-- Occlusion, loose clothing, low light, unusual camera angles, and mobility aids can reduce pose quality.
-- A person lying down intentionally can resemble a fall.
-- A real safety deployment needs representative data, calibration, measured precision and recall, privacy review, resilient delivery, authentication, audit logging, and human escalation procedures.
-- The current alert history is stored in memory and resets when the app stops.
+- Pose quality drops with occlusion, low light, loose clothing, unusual camera angles and mobility aids.
+- Intentional lying on the floor can still look like a fall (see Evaluation).
+- The hand-to-chest rule only sees a gesture. It cannot detect a heart attack without one, and other reasons to hold the chest also trigger it.
+- The event history in the dashboard is kept in memory. The `events.jsonl` file of each run is the persistent log.
+- A real deployment needs representative data from the target rooms, a privacy review, authentication, resilient alert delivery and human escalation procedures.
 
-## Roadmap
+## Layout
 
-- Calibrated, data-backed fall model with evaluation reports
-- Multiple-person tracking and per-zone rules
-- Authenticated caregiver accounts and persistent incident review
-- Configurable SMS or phone provider integration with explicit consent
-- Offline edge packaging for dedicated ICU camera hardware
-- Privacy controls, retention policies, and encrypted event storage
+```
+app.py                   dashboard entry point
+run.py                   command-line entry point
+configs/default.yaml     all settings
+scripts/eval_clips.py    clip-level evaluation
+scripts/bench_trackers.py  tracker/ReID comparison on a crowd clip
+scripts/extract_keypoints.py, fetch_upfall.py, download_datasets.py   data
+scripts/train_action.py  train and compare lstm / tcn / transformer / stgcn
+scripts/train_video.py   video-model baseline (R(2+1)D)
+src/humanfall/
+  action_model.py        window features, the four architectures, live ActionRecognizer
+  tracking.py            pose model and tracker/ReID backends
+  features.py            body geometry from keypoints (shared with training)
+  context.py             furniture detection and manual rest zones
+  monitor.py             per-person state machine: fall vs. resting, recovery, inactivity, distress
+  visualize.py           overlay drawing
+  pipeline.py            per-frame pipeline and the batch loop
+  web/                   Flask dashboard: stream worker, state, templates, static files
+tests/                   monitor and dashboard tests
+notebooks/               the original experiments (historical)
+```
 
 ---
 

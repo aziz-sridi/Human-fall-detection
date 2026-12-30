@@ -1,0 +1,600 @@
+{
+  "summary": {
+    "clips": 70,
+    "tp": 19,
+    "fn": 11,
+    "fp": 9,
+    "tn": 31,
+    "recall": 0.633,
+    "precision": 0.679,
+    "f1": 0.655,
+    "specificity": 0.775
+  },
+  "overrides": [
+    "source.crop=[320,0,320,240]"
+  ],
+  "clips": [
+    {
+      "clip": "adl-01-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-02-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-03-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-04-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "adl-05-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "adl-06-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-09-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-10-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "resting"
+      ]
+    },
+    {
+      "clip": "adl-11-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "resting"
+      ]
+    },
+    {
+      "clip": "adl-12-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-13-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-14-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-15-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-16-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-17-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-18-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-19-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-20-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-21-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-22-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-23-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-24-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-25-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-26-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-27-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-29-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-30-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 6.77,
+      "kinds": [
+        "fall_confirmed",
+        "fall_suspected",
+        "track_lost"
+      ]
+    },
+    {
+      "clip": "adl-31-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 3.27,
+      "kinds": [
+        "fall_confirmed",
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "adl-32-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 3.4,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "adl-33-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 3.57,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "adl-34-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 1.83,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "adl-35-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 3.27,
+      "kinds": [
+        "fall_confirmed",
+        "fall_suspected",
+        "resolved"
+      ]
+    },
+    {
+      "clip": "adl-36-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-37-cam0.mp4",
+      "is_fall": false,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "adl-38-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 6.63,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "adl-39-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 6.4,
+      "kinds": [
+        "fall_suspected",
+        "track_lost"
+      ]
+    },
+    {
+      "clip": "adl-40-cam0.mp4",
+      "is_fall": false,
+      "detected": true,
+      "first_t": 8.23,
+      "kinds": [
+        "fall_suspected",
+        "track_lost"
+      ]
+    },
+    {
+      "clip": "fall-01-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 3.77,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-02-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 2.2,
+      "kinds": [
+        "fall_suspected",
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-03-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "fall-04-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.03,
+      "kinds": [
+        "fall_suspected",
+        "resting"
+      ]
+    },
+    {
+      "clip": "fall-05-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 3.57,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-06-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.47,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-07-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 3.57,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-08-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.4,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-09-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 4.73,
+      "kinds": [
+        "fall_suspected",
+        "resting"
+      ]
+    },
+    {
+      "clip": "fall-10-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.7,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-11-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 2.4,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-12-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-13-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-14-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.0,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-15-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.8,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-16-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.13,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-17-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-18-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.0,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-19-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-20-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-21-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": []
+    },
+    {
+      "clip": "fall-22-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 0.7,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-23-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 2.03,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-24-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 0.87,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-25-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-26-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.1,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-27-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-28-cam0.mp4",
+      "is_fall": true,
+      "detected": true,
+      "first_t": 1.53,
+      "kinds": [
+        "fall_suspected"
+      ]
+    },
+    {
+      "clip": "fall-29-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    },
+    {
+      "clip": "fall-30-cam0.mp4",
+      "is_fall": true,
+      "detected": false,
+      "first_t": null,
+      "kinds": [
+        "lying_floor"
+      ]
+    }
+  ]
+}

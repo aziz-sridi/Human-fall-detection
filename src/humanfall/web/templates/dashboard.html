@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HumanFall monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>HumanFall monitor</h1>
+      <p class="sub">{{ location }}</p>
+    </div>
+    <div class="status">
+      <span id="status-pill" class="pill pill-starting">starting</span>
+      <span id="status-msg">Loading models</span>
+      <span id="fps" class="muted"></span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main>
+    <section class="feed" aria-label="Live camera feed">
+      <img src="{{ url_for('video_feed') }}" alt="Annotated live camera feed">
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>People</h2>
+        <table>
+          <thead><tr><th>ID</th><th>State</th><th>Posture</th><th>Action</th></tr></thead>
+          <tbody id="people"><tr><td colspan="4" class="muted">No one in view</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Alerts</h2>
+          <label class="muted"><input type="checkbox" id="show-info"> show info</label>
+          <button id="clear" type="button">Clear</button>
+        </div>
+        <ul id="events" aria-live="polite"></ul>
+        <p id="no-events" class="muted">No alerts yet.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="muted">Alerts are a prompt to check on the person, not a diagnosis.</footer>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
