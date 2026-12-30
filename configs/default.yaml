@@ -1,0 +1,86 @@
+# HumanFall default configuration. Override any key from the CLI with --set key.sub=value
+
+device: cuda:0          # cuda:0 | cpu
+
+source:
+  path: 0               # webcam index, video file, RTSP URL
+  crop: null            # [x, y, w, h] region of each frame to use (e.g. URFD RGB half: [320, 0, 320, 240])
+
+pose:
+  model: yolo26s-pose.pt  # any Ultralytics pose model (yolo26n/s/m/l/x-pose, yolo11*-pose)
+  conf: 0.25            # keep it low: people lying on the floor get low detection scores
+  imgsz: 640
+  half: true
+
+tracker:
+  backend: boxmot       # boxmot | ultralytics
+  # boxmot:      botsort | strongsort | deepocsort | boosttrack | hybridsort | bytetrack | ocsort | ...
+  # ultralytics: botsort | bytetrack
+  # Default chosen by scripts/bench_trackers.py on MOT17-09 (crowd): strongsort+osnet_x1_0 had the fewest ID
+  # switches (18 IDs vs 25-40 for the others) at ~19 FPS. For speed over identity use bytetrack (~50 FPS).
+  name: strongsort
+  reid:
+    enabled: true
+    # boxmot: any boxmot ReID name, e.g. osnet_x0_25_msmt17 (fast), osnet_x1_0_msmt17,
+    #         osnet_ain_x1_0_msmt17, lmbn_n_market, resnet50_msmt17
+    # ultralytics: "auto" (reuse detector features) or a classifier/ReID weights path
+    model: osnet_x1_0_msmt17
+  # Per-tracker options, passed through as-is. Library defaults are tuned for pedestrians (MOT17) and
+  # require detection scores of 0.5-0.6+: people lying on the floor score lower and would drop out of
+  # tracking exactly when it matters. Lost tracks are kept ~3 s (90 frames at 30 FPS).
+  params:
+    boxmot:
+      botsort:    {track_high_thresh: 0.35, new_track_thresh: 0.35, max_lost_frames: 90}
+      bytetrack:  {track_thresh: 0.35}
+      strongsort: {min_conf: 0.25, max_age: 90}
+      deepocsort: {det_thresh: 0.3, max_age: 90}
+    ultralytics:
+      botsort:    {track_buffer: 90}
+      bytetrack:  {track_buffer: 90}
+
+context:                # scene objects that make lying down "normal"
+  enabled: true
+  model: yolo26s.pt     # COCO detector
+  conf: 0.3
+  every_n_frames: 30    # furniture is mostly static: detect periodically
+  rest_classes: [bed, couch, chair, bench, toilet]
+  overlap: 0.3          # fraction of the person's box that must overlap furniture
+  zones: []             # manual zones, useful when beds are not detected from ceiling cameras:
+  #  - {name: bed-1, polygon: [[x, y], [x, y], [x, y], [x, y]]}
+
+fall:
+  kpt_conf: 0.3         # keypoints below this confidence are ignored
+  posture_smooth_s: 0.4 # majority vote window for posture
+  lying_angle: 60       # torso angle from vertical (deg) above which a person is lying
+  upright_angle: 35     # torso angle below which a person is upright
+  lookback_s: 2.0       # how far before lying onset we look for the transition
+  fast_transition_s: 1.0  # upright -> lying faster than this counts as a fall
+  drop_speed: 0.9       # peak hip drop speed (body heights / s) for a fall
+  angle_speed: 120      # peak torso rotation speed (deg / s) for a fall
+  still_motion: 0.05    # mean keypoint displacement over 1 s (body heights) under which a person is "still"
+
+action_model:           # learned skeleton-sequence classifier (scripts/train_action.py)
+  enabled: true         # falls back to the rule-based transition check if the weights file is missing
+  weights: models/action_best.pt
+  fall_threshold: 0.5   # P(fall) + P(fallen) needed to call a transition a fall
+  hold_s: 2.0           # peak-hold of the fall score (the fall motion itself is < 1 s)
+
+alerts:
+  confirm_s: 5          # fall suspected -> confirmed if not back up within this time
+  recover_s: 1.0        # must be upright this long to count as recovered
+  floor_still_s: 20     # lying on the floor, motionless, this long -> alert
+  lost_keep_s: 10       # keep a lost track's state this long (occlusion); alerts persist anyway
+
+distress:               # possible cardiac distress: a hand held to the chest while upright
+  enabled: true
+  max_dist: 0.45        # closest wrist to chest point, in torso lengths
+  hold_s: 3.0           # held this long -> CRITICAL "distress"
+  max_travel: 0.5       # ... while the feet moved less than this many body heights (walking with a bag strap is not distress)
+  clear_s: 1.5          # hand away this long -> alert cleared
+
+output:
+  dir: runs
+  name: null            # run sub-folder; null = timestamp
+  show: true
+  save_video: true
+  snapshots: true

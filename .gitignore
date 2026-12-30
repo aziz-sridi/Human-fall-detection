@@ -1,26 +1,27 @@
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
+# Environment and tooling
 .venv/
-.verify-venv/
-venv/
-.env
-.env.*
-!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+.github/modernize/
 
-# Local agent and design context
-.agents/
-.codex/
-PRODUCT.md
-DESIGN.md
+# Datasets, extracted keypoints and frames (download with scripts/download_datasets.py)
+data/
 
-.DS_Store
-Thumbs.db
+# Ultralytics downloads these on first use
+yolo*.pt
 
-*.log
-captures/
+# Training runs: only the promoted skeleton model is versioned, plus each run's metrics
+models/**
+!models/action_best.pt
+!models/*/
+!models/*/results.json
+
+# Pipeline outputs: keep only the evaluation reports
+runs/**
+!runs/eval_*/
+!runs/eval_*/report.json
+!runs/eval_*/results.json
+!runs/bench_trackers_*.json
+logs/

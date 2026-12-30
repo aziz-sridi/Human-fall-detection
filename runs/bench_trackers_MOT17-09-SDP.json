@@ -1,0 +1,58 @@
+{
+  "boxmot botsort + osnet_x0_25": {
+    "frames": 525,
+    "mean_people": 5.2,
+    "unique_ids": 33,
+    "ids_per_person": 6.32,
+    "mean_life_s": 3.3,
+    "fps": 11.0
+  },
+  "boxmot botsort + osnet_x1_0": {
+    "frames": 525,
+    "mean_people": 5.2,
+    "unique_ids": 33,
+    "ids_per_person": 6.32,
+    "mean_life_s": 3.2,
+    "fps": 13.5
+  },
+  "boxmot strongsort + osnet_x1_0": {
+    "frames": 525,
+    "mean_people": 5.4,
+    "unique_ids": 18,
+    "ids_per_person": 3.34,
+    "mean_life_s": 7.9,
+    "fps": 18.8
+  },
+  "boxmot deepocsort + lmbn_n": {
+    "frames": 525,
+    "mean_people": 4.9,
+    "unique_ids": 25,
+    "ids_per_person": 5.09,
+    "mean_life_s": 4.3,
+    "fps": 9.8
+  },
+  "boxmot bytetrack (no ReID)": {
+    "frames": 525,
+    "mean_people": 5.2,
+    "unique_ids": 27,
+    "ids_per_person": 5.15,
+    "mean_life_s": 4.0,
+    "fps": 52.8
+  },
+  "ultralytics botsort + auto ReID": {
+    "frames": 525,
+    "mean_people": 5.4,
+    "unique_ids": 40,
+    "ids_per_person": 7.43,
+    "mean_life_s": 2.9,
+    "fps": 34.3
+  },
+  "ultralytics bytetrack (no ReID)": {
+    "frames": 525,
+    "mean_people": 5.3,
+    "unique_ids": 35,
+    "ids_per_person": 6.59,
+    "mean_life_s": 3.2,
+    "fps": 33.5
+  }
+}

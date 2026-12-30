@@ -1,4 +1,11 @@
-Flask>=3.1,<4
-mediapipe>=0.10.14,<=0.10.21
-numpy>=1.26,<2
-opencv-contrib-python>=4.8,<5
+# Install a CUDA build of torch first (RTX 50xx needs CUDA >= 12.8), e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+ultralytics>=8.4
+boxmot>=26.0
+pyyaml
+flask>=3.0          # dashboard (app.py)
+
+# Dataset download, keypoint extraction and training (scripts/)
+omnifall>=0.2
+requests
+av
